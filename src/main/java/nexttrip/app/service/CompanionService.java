@@ -1,7 +1,9 @@
 package nexttrip.app.service;
 
+import nexttrip.app.domain.dto.MemberStatusDto;
 import nexttrip.app.domain.dto.trip.TripViewDto;
 import nexttrip.app.domain.payload.request.InviteMemberRequest;
+import nexttrip.app.domain.payload.request.UpdateMemberStatusRequest;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -16,5 +18,11 @@ public interface CompanionService {
 
     Integer inviteMember(Integer tripId, InviteMemberRequest request);
 
+    Integer joinTrip(String tripCode);
+
     List<TripViewDto> getInvitingTrip(Integer userId);
+
+    List<TripViewDto> getBelongingInvite();
+
+    MemberStatusDto updateMemberStatus(UpdateMemberStatusRequest request);
 }

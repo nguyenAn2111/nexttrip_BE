@@ -1,6 +1,7 @@
 package nexttrip.app.service;
 
 import io.swagger.v3.oas.annotations.servers.Server;
+import nexttrip.app.domain.dto.trip.BelongTripDto;
 import nexttrip.app.domain.dto.trip.TripDetailDto;
 import nexttrip.app.domain.dto.trip.TripViewDto;
 import nexttrip.app.domain.entity.Trip;
@@ -18,6 +19,8 @@ public interface TripService {
     List<TripViewDto> getListTrip();
 
     List<TripViewDto> getHomeTrip();
+
+    List<BelongTripDto> getBelongTrip();
 
     TripDetailDto getTripDetail(Integer id);
 

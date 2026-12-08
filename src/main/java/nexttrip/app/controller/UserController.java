@@ -32,6 +32,8 @@ public class UserController {
         return BaseResponse.ok(response);
     }
 
+
+
     @SecurityRequirement(name = "Bearer Authentication")
     @GetMapping("/current_detail")
     public BaseResponse<UserDetailDto> getUserDetail(){

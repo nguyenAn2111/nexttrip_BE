@@ -8,6 +8,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+import java.util.Optional;
+
 @Repository
 public interface TripMemberRepository extends JpaRepository<TripMember, Integer> ,JpaSpecificationExecutor<TripMember>{
 
@@ -20,5 +23,21 @@ public interface TripMemberRepository extends JpaRepository<TripMember, Integer>
             Integer tripId,
             MemberStatus status
     );
+
+    Optional<TripMember> findByTripId_IdAndUserId_Id(Integer tripIdId, Integer userIdId);
+
+    boolean existsByTripIdAndUserIdAndStatusIn(
+            Trip trip,
+            User user,
+            List<MemberStatus> statuses
+    );
+
+    Optional<TripMember> findByTripIdIdAndUserIdIdAndStatus(
+            Integer tripId,
+            Integer userId,
+            MemberStatus status
+    );
+
+
 
 }

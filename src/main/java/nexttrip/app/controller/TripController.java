@@ -48,6 +48,14 @@ public class TripController {
         return BaseResponse.ok(response);
     }
 
+    @GetMapping("/belong_view")
+    public BaseResponse<?> viewBelongTrip() {
+        log.info("Request GET /trip");
+        var response = tripService.getBelongTrip();
+        log.info("Response GET /trip: {}", response);
+        return BaseResponse.ok(response);
+    }
+
     @GetMapping("/detail/{id}")
     public BaseResponse<?> getTripDetail(@PathVariable Integer id) {
         log.info("Request GET /trip/detail/{}", id);

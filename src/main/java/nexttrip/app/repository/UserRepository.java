@@ -12,5 +12,13 @@ public interface UserRepository extends JpaRepository<User, Integer>,JpaSpecific
 
     Optional<User> findByPhone (String phone);
 
+//    Optional<User> findById (Integer userId);
+
     Optional<User> findByUsername(String username);
+
+    boolean existsByUsername(String username);
+
+    boolean existsByEmail(String email);
+
+    boolean existsByPhone(String phone);
 }
