@@ -26,6 +26,10 @@ public interface TripMemberRepository extends JpaRepository<TripMember, Integer>
 
     Optional<TripMember> findByTripId_IdAndUserId_Id(Integer tripIdId, Integer userIdId);
 
+    List<TripMember> findAllByTripId_IdAndUserId_IdOrderByIdAsc(
+            Integer tripId,
+            Integer userId
+    );
     boolean existsByTripIdAndUserIdAndStatusIn(
             Trip trip,
             User user,

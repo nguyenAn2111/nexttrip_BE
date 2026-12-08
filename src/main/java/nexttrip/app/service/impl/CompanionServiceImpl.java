@@ -19,6 +19,8 @@ import nexttrip.app.repository.UserRepository;
 import nexttrip.app.service.CompanionService;
 import nexttrip.fw.utils.SecurityUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Arrays;
 import java.util.List;
@@ -34,10 +36,11 @@ public class CompanionServiceImpl implements CompanionService {
     private final TripMemberRepository tripMemberRepository;
     private final MemberStatusMapper memberMapper;
 
+    @Transactional
     @Override
     public void updateNumberMember(Integer tripId) {
 
-        Integer count = tripMemberRepository
+        Integer count_except_owner = tripMemberRepository
                 .countByTripId_IdAndStatus(
                         tripId,
                         MemberStatus.ACCEPTED
@@ -45,10 +48,10 @@ public class CompanionServiceImpl implements CompanionService {
 
         Trip trip = tripRepository.findById(tripId)
                 .orElseThrow(() ->
-                        new RuntimeException("Trip not found")
+                        new RuntimeException("Không tìm thấy chuyến đi")
                 );
 
-        trip.setNumberMember(count);
+        trip.setNumberMember(count_except_owner + 1);
 
         tripRepository.save(trip);
     }
@@ -69,7 +72,7 @@ public class CompanionServiceImpl implements CompanionService {
 
         Trip trip = tripRepository.findById(tripId)
                 .orElseThrow(() ->
-                        new RuntimeException("Trip not found")
+                        new RuntimeException("Không tìm thấy chuyến đi")
                 );
 
 
@@ -80,7 +83,7 @@ public class CompanionServiceImpl implements CompanionService {
 
             user = userRepository.findById(request.getUserId())
                     .orElseThrow(() ->
-                            new RuntimeException("User not found")
+                            new RuntimeException("Không tìm thấy người dùng" )
                     );
 
         }
@@ -93,7 +96,7 @@ public class CompanionServiceImpl implements CompanionService {
             user = userRepository.findByPhone(
                     request.getPhoneNumber()
             ).orElseThrow(() ->
-                    new RuntimeException("User not found")
+                    new RuntimeException("Không tìm thấy người dùng")
             );
 
         }
@@ -102,6 +105,11 @@ public class CompanionServiceImpl implements CompanionService {
             throw new RuntimeException(
                     "Either userId or phoneNumber is required"
             );
+        }
+
+        //kiem tra nguoi duoc moi co phai la owner ko
+        if (trip.getOwnerId().equals(user.getId())) {
+            throw new RuntimeException("Không thể gửi lời mời cho người tạo chuyến đi");
         }
 
 
@@ -120,7 +128,7 @@ public class CompanionServiceImpl implements CompanionService {
                 );
 
         if (exists) {
-            throw new RuntimeException("Đã gửi lời mời rồi");
+            throw new RuntimeException("Lỗi: Đã tồn tại lời mời tới thành viên!");
         }
 
         //tao loi moi
@@ -162,32 +170,97 @@ public class CompanionServiceImpl implements CompanionService {
         return tripViewMapper.toDto(trips);
     }
 
-    @Override
-    public MemberStatusDto updateMemberStatus(UpdateMemberStatusRequest request){
-        Integer userId = SecurityUtils.getCurrentUserIdLogin();
+//    @Override
+//    public MemberStatusDto updateMemberStatus(UpdateMemberStatusRequest request){
+//        Integer userId = SecurityUtils.getCurrentUserIdLogin();
+//
+//        if (request == null || request.getMemberStatus() == null) {
+//            throw new IllegalArgumentException("Member status must not be null");
+//        }
+//
+//        MemberStatus newStatus = request.getMemberStatus();
+//        Integer tripId = request.getTripId();
+//
+//        if (newStatus != MemberStatus.ACCEPTED && newStatus != MemberStatus.REJECTED) {
+//            throw new IllegalArgumentException("Invalid member status");
+//        }
+//        TripMember member = tripMemberRepository.findByTripId_IdAndUserId_Id(tripId, userId)
+//                .orElseThrow(() -> new RuntimeException("Member not found"));
+//
+//        //kiem tra trang thai hien tai
+//        MemberStatus currentStatus = member.getStatus();
+//
+//        if (currentStatus == MemberStatus.ACCEPTED
+//                && newStatus == MemberStatus.REJECTED) {
+//            throw new RuntimeException(
+//                    "Accepted member cannot change status to rejected"
+//            );
+//        }
+//
+//        member.setStatus(newStatus);
+//
+//        tripMemberRepository.save(member);
+//
+//        updateNumberMember(tripId);
+//
+//        return memberMapper.toDto(member);
+//
+//
+//    }
+@Override
+@Transactional
+public MemberStatusDto updateMemberStatus(
+        UpdateMemberStatusRequest request
+) {
+    Integer userId = SecurityUtils.getCurrentUserIdLogin();
 
-
-        if (request == null || request.getMemberStatus() == null) {
-            throw new IllegalArgumentException("Member status must not be null");
-        }
-
-        MemberStatus status = request.getMemberStatus();
-        Integer tripId = request.getTripId();
-
-        if (status != MemberStatus.ACCEPTED && status != MemberStatus.REJECTED) {
-            throw new IllegalArgumentException("Invalid member status");
-        }
-        TripMember member = tripMemberRepository.findByTripId_IdAndUserId_Id(tripId, userId)
-                .orElseThrow(() -> new RuntimeException("Member not found"));
-
-        member.setStatus(status);
-
-        tripMemberRepository.save(member);
-
-        return memberMapper.toDto(member);
-
-
+    if (request == null || request.getMemberStatus() == null) {
+        throw new IllegalArgumentException(
+                "Member status must not be null"
+        );
     }
+
+    MemberStatus newStatus = request.getMemberStatus();
+    Integer tripId = request.getTripId();
+
+    if (newStatus != MemberStatus.ACCEPTED
+            && newStatus != MemberStatus.REJECTED) {
+        throw new IllegalArgumentException("Invalid member status");
+    }
+
+    // Lấy tất cả bản ghi của user trong trip
+    List<TripMember> members =
+            tripMemberRepository
+                    .findAllByTripId_IdAndUserId_IdOrderByIdAsc(
+                            tripId,
+                            userId
+                    );
+
+    if (members.isEmpty()) {
+        throw new RuntimeException("Member not found");
+    }
+
+    // Giữ lại bản ghi đầu tiên
+    TripMember member = members.get(0);
+
+    // Cập nhật trạng thái mới
+    member.setStatus(newStatus);
+
+    // Xóa những bản ghi trùng
+    if (members.size() > 1) {
+        List<TripMember> duplicateMembers =
+                members.subList(1, members.size());
+
+        tripMemberRepository.deleteAll(duplicateMembers);
+    }
+
+    tripMemberRepository.save(member);
+
+    // Cập nhật số lượng thành viên
+    updateNumberMember(tripId);
+
+    return memberMapper.toDto(member);
+}
 
     @Override
     public Integer joinTrip(String tripCode){
@@ -203,6 +276,12 @@ public class CompanionServiceImpl implements CompanionService {
                 .orElseThrow(() ->
                         new RuntimeException("User not found")
                 );
+
+        //kiem tra current user co phai la chuyen di cua tripCOde muon tham gia ko
+        if (trip.getOwnerId().equals(user.getId())) {
+            throw new RuntimeException("Bạn là người tạo chuyến đi này, không cần tham gia");
+        }
+
 
         //kiem tra da tung tham gia chuyen di hay da duoc moi chua
         List<MemberStatus> statuses = Arrays.asList(
