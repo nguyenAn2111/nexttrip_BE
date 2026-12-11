@@ -3,9 +3,7 @@ package nexttrip.app.controller;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import nexttrip.app.domain.payload.request.CreateExpenseRequest;
-import nexttrip.app.domain.payload.request.CreateFinanceRequest;
-import nexttrip.app.domain.payload.request.CreateTripRequest;
+import nexttrip.app.domain.payload.request.*;
 import nexttrip.app.service.FinanceService;
 import nexttrip.fw.web.rest.vm.BaseResponse;
 import org.springframework.stereotype.Repository;
@@ -40,6 +38,15 @@ public class FinanceController {
         return BaseResponse.ok(response);
     }
 
+    @PutMapping("/detail/{tripId}")
+    public BaseResponse<?> updateFinance (@Valid @RequestBody UpdateFinanceRequest request, @PathVariable("tripId") Integer tripId) {
+        log.info("Request PUT /trip: {}", request);
+        var response = financeService.updateFinance(request, tripId);
+        log.info("Response PUT /trip: {}", response);
+        return BaseResponse.ok(response);
+    }
+
+
     @PostMapping("/expense")
     public BaseResponse<?> createExpense(@Valid @RequestBody CreateExpenseRequest request, @RequestParam Integer tripId) {
         log.info("Request POST /trip: {}", request);
@@ -61,6 +68,22 @@ public class FinanceController {
         log.info("Request GET /trip: {}", tripId);
         var response = financeService.getExpenseGeneral(tripId);
         log.info("Response GET /trip: {}", response);
+        return BaseResponse.ok(response);
+    }
+
+    @PutMapping("/expense/{expenseId}")
+    public BaseResponse<?> updateExpense(@RequestBody UpdateExpenseRequest request, @PathVariable("expenseId") Integer expenseId) {
+        log.info("Request PUT /expense: {}", request,expenseId);
+        var response = financeService.updatedExpense(request, expenseId);
+        log.info("Response PUT /expense: {}", response);
+        return BaseResponse.ok(response);
+    }
+
+    @DeleteMapping("/expense/{expenseId}")
+    public BaseResponse<?> deleteExpense(@PathVariable("expenseId") Integer expenseId) {
+        log.info("Request DELETE /expense: {}", expenseId);
+        var response = financeService.deleteExpense(expenseId);
+        log.info("Response DELETE /expense: {}", response);
         return BaseResponse.ok(response);
     }
 

@@ -67,6 +67,14 @@ public class CompanionController {
         return BaseResponse.ok(response);
     }
 
+    @DeleteMapping("/leave_trip/{tripId}")
+    public BaseResponse leaveTrip(@PathVariable Integer tripId){
+        log.info("Request DELETE /leave_trip");
+        var response = companionService.leaveTrip(tripId);
+        log.info("Response DELETE /leave_trip: {}", response);
+        return BaseResponse.ok(response);
+    }
+
 
 
 

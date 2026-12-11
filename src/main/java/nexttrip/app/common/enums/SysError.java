@@ -9,4 +9,5 @@ public enum SysError {
 
     REGISTRATION_NOT_FOUND,
     USER_NOT_FOUND,
+    INCORRECT_PASSWORD_ERROR,
 }

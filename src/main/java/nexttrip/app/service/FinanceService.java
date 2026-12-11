@@ -8,6 +8,8 @@ import nexttrip.app.domain.entity.Expense;
 import nexttrip.app.domain.entity.Finance;
 import nexttrip.app.domain.payload.request.CreateExpenseRequest;
 import nexttrip.app.domain.payload.request.CreateFinanceRequest;
+import nexttrip.app.domain.payload.request.UpdateExpenseRequest;
+import nexttrip.app.domain.payload.request.UpdateFinanceRequest;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -19,12 +21,17 @@ public interface FinanceService {
 
     FinanceDetailDto getFinanceDetail (Integer tripId);
 
+    FinanceDetailDto updateFinance(UpdateFinanceRequest request, Integer tripId);
+
     Integer createExpense (CreateExpenseRequest request, Integer tripId);
 
     ExpenseListDto getListExpense (Integer tripId);
 
     ExpenseGeneralDto getExpenseGeneral (Integer tripId);
 
+    ExpenseViewDto updatedExpense (UpdateExpenseRequest request, Integer expenseId);
+
+    Boolean deleteExpense (Integer expenseId);
 
 
 }

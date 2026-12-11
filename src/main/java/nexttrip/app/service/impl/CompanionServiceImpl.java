@@ -79,9 +79,9 @@ public class CompanionServiceImpl implements CompanionService {
         User user;
 
 
-        if (request.getUserId() != null) {
+        if (request.getUserName() != null) {
 
-            user = userRepository.findById(request.getUserId())
+            user = userRepository.findByUsername(request.getUserName())
                     .orElseThrow(() ->
                             new RuntimeException("Không tìm thấy người dùng" )
                     );
@@ -317,6 +317,23 @@ public MemberStatusDto updateMemberStatus(
 
 
         return member.getId();
+
+    }
+
+    @Override
+    public Boolean leaveTrip (Integer tripId){
+
+        Integer userId = SecurityUtils.getCurrentUserIdLogin();
+
+        TripMember member = tripMemberRepository.findByTripIdIdAndUserIdIdAndStatus(tripId, userId, MemberStatus.ACCEPTED).orElseThrow(() ->
+                new RuntimeException("Không tìm thấy chuyến đi và thành viên")
+        );
+
+        tripMemberRepository.delete(member);
+
+        updateNumberMember(tripId);
+
+        return true;
 
     }
 }

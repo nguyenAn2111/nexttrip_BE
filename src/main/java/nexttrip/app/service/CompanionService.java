@@ -20,6 +20,8 @@ public interface CompanionService {
 
     Integer joinTrip(String tripCode);
 
+    Boolean leaveTrip(Integer tripId);
+
     List<TripViewDto> getInvitingTrip(Integer userId);
 
     List<TripViewDto> getBelongingInvite();

@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 
 @Data
 public class ExpenseViewDto {
+    private Integer expenseId;
     private String content;
     private FinanceType type;
     private BigDecimal cost;

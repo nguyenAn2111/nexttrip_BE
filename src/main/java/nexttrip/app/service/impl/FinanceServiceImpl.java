@@ -9,8 +9,11 @@ import nexttrip.app.domain.dto.FinanceDetailDto;
 import nexttrip.app.domain.entity.Expense;
 import nexttrip.app.domain.entity.Finance;
 import nexttrip.app.domain.mapper.ExpenseViewMapper;
+import nexttrip.app.domain.mapper.FinanceDetailMapper;
 import nexttrip.app.domain.payload.request.CreateExpenseRequest;
 import nexttrip.app.domain.payload.request.CreateFinanceRequest;
+import nexttrip.app.domain.payload.request.UpdateExpenseRequest;
+import nexttrip.app.domain.payload.request.UpdateFinanceRequest;
 import nexttrip.app.repository.ExpenseRepository;
 import nexttrip.app.repository.FinanceRepository;
 import nexttrip.app.service.FinanceService;
@@ -29,6 +32,7 @@ public class FinanceServiceImpl implements FinanceService {
     private final FinanceRepository financeRepository;
     private final ExpenseRepository expenseRepository;
     private final ExpenseViewMapper expenseViewMapper;
+    private final FinanceDetailMapper financeDetailMapper;
 
     @Override
     public FinanceDetailDto getFinanceDetail (Integer tripId){
@@ -51,6 +55,26 @@ public class FinanceServiceImpl implements FinanceService {
 
         return dto;
     }
+
+    @Override
+    public FinanceDetailDto updateFinance (UpdateFinanceRequest request, Integer tripId){
+        Finance existingFinance = financeRepository.findTopByTripIdOrderByFinanceIdDesc(tripId);
+
+        if (existingFinance == null) {
+            return null;
+        }
+
+        existingFinance.setStayPay(request.getStayPay());
+        existingFinance.setMovePay(request.getMovePay());
+        existingFinance.setEatPay(request.getEatPay());
+        existingFinance.setActPay(request.getActPay());
+        existingFinance.setOtherPay(request.getOtherPay());
+
+        this.financeRepository.save(existingFinance);
+        return financeDetailMapper.toDto(existingFinance);
+    }
+
+
 
 
     @Override
@@ -91,6 +115,30 @@ public class FinanceServiceImpl implements FinanceService {
 //        expense.setTotalPay(total);
 //        expenseRepository.save(expense);
         return expense.getExpenseId();
+    }
+
+    @Override
+    public ExpenseViewDto updatedExpense (UpdateExpenseRequest request, Integer expenseId){
+        Expense existingExpense = expenseRepository.findById(expenseId).orElseThrow(() -> new RuntimeException("Khong tim thay khoan chi"));
+
+        existingExpense.setCost(request.getCost());
+        existingExpense.setPayer(request.getPayer());
+        existingExpense.setNote(request.getNote());
+        existingExpense.setUpdated_at(LocalDateTime.now());
+        existingExpense.setContent(request.getContent());
+        existingExpense.setType(request.getType());
+
+        this.expenseRepository.save(existingExpense);
+        return expenseViewMapper.toDto(existingExpense);
+
+    }
+
+    @Override
+    public Boolean deleteExpense (Integer expenseId){
+        Expense existingExpense = expenseRepository.findById(expenseId).orElseThrow(() -> new RuntimeException("Khong tim thay khoan chi"));
+
+        expenseRepository.delete(existingExpense);
+        return true;
     }
 
     @Override

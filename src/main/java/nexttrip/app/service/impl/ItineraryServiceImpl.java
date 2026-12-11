@@ -9,15 +9,14 @@ import nexttrip.app.domain.entity.Itinerary;
 import nexttrip.app.domain.entity.Trip;
 import nexttrip.app.domain.mapper.ActivityViewMapper;
 import nexttrip.app.domain.mapper.ItineraryViewMapper;
-import nexttrip.app.domain.payload.request.CreateActivityRequest;
-import nexttrip.app.domain.payload.request.CreateItineraryRequest;
-import nexttrip.app.domain.payload.request.CreateTripRequest;
+import nexttrip.app.domain.payload.request.*;
 import nexttrip.app.repository.ActivityRepository;
 import nexttrip.app.repository.ItineraryRepository;
 import nexttrip.app.repository.TripRepository;
 import nexttrip.app.service.ItineraryService;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -50,6 +49,36 @@ public class ItineraryServiceImpl implements ItineraryService {
     }
 
     @Override
+    public ItineraryViewDto getItinerary(Integer itineraryId){
+        Itinerary itinerary = itineraryRepository.findById(itineraryId)
+                .orElseThrow(() -> new RuntimeException("Itinerary not found"));
+
+        return itineraryViewMapper.toDto(itinerary);
+    }
+
+    @Override
+    public ItineraryViewDto updateItinerary(UpdateItineraryRequest request, Integer itineraryId){
+        Itinerary existingItinerary = itineraryRepository.findById(itineraryId)
+                .orElseThrow(() -> new RuntimeException("Itinerary not found"));
+
+        existingItinerary.setTitle(request.getTitle());
+        existingItinerary.setDayNumber(request.getDayNumber());
+        existingItinerary.setDate(request.getDate());
+
+        itineraryRepository.save(existingItinerary);
+        return itineraryViewMapper.toDto(existingItinerary);
+    }
+
+    @Override
+    public Boolean deleteItinerary(Integer itineraryId){
+        Itinerary itinerary = itineraryRepository.findById(itineraryId)
+                .orElseThrow(() -> new RuntimeException("Itinerary not found"));
+
+        itineraryRepository.delete(itinerary);
+        return true;
+    }
+
+    @Override
     public Integer createActivity (CreateActivityRequest request, Integer itineraryId) {
         Itinerary itinerary = itineraryRepository.findById(itineraryId)
                 .orElseThrow(() -> new RuntimeException("Itinerary not found"));
@@ -67,6 +96,30 @@ public class ItineraryServiceImpl implements ItineraryService {
     }
 
     @Override
+    public ActivtityViewDto updateActivity (UpdatedActivityRequest request, Integer activityId){
+        Activity existingActivity = activityRepository.findById(activityId)
+                .orElseThrow(() -> new RuntimeException("Activity not found"));
+
+        existingActivity.setName(request.getName());
+        existingActivity.setNote(request.getNote());
+        existingActivity.setStartTime(request.getStartTime());
+        existingActivity.setEndTime(request.getEndTime());
+        existingActivity.setLocation(request.getLocation());
+        existingActivity.setUpdated_at(LocalDateTime.now());
+
+        this.activityRepository.save(existingActivity);
+        return activityViewMapper.toDto(existingActivity);
+    }
+
+    @Override
+    public Boolean deleteActivity (Integer activityId){
+        Activity existingActivity = activityRepository.findById(activityId)
+                .orElseThrow(() -> new RuntimeException("Activity not found"));
+        activityRepository.delete(existingActivity);
+        return true;
+    }
+
+    @Override
     public List<ItineraryViewDto> getListItinerary (Integer tripId) {
         return itineraryViewMapper.toDto(
                 itineraryRepository.findByTripId_IdOrderByDayNumberAsc(tripId)
@@ -79,6 +132,9 @@ public class ItineraryServiceImpl implements ItineraryService {
                 activityRepository.findByItineraryId_ItineraryIdOrderByStartTimeAsc(ItineraryId)
         );
     }
+
+
+
 
 
 }

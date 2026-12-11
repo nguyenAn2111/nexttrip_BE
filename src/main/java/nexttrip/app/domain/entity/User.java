@@ -34,7 +34,7 @@ public class User {
     private String phone;
 
     @Column(name = "avatar")
-    private String avatar;
+    private byte[] avatar;
 
     @Column(name = "fullname")
     private String fullName;

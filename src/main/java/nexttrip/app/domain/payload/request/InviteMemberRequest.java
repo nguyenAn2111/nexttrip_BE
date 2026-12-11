@@ -5,7 +5,8 @@ import lombok.Data;
 @Data
 public class InviteMemberRequest {
 
-    private Integer userId;
+//    private Integer userId;
+    private String userName;
 
     private String phoneNumber;
 }

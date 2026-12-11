@@ -5,10 +5,13 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import nexttrip.app.domain.payload.request.LoginRequest;
 import nexttrip.app.domain.payload.request.RefreshTokenRequest;
+import nexttrip.app.domain.payload.request.UpdateUserPasswordRequest;
 import nexttrip.app.domain.payload.response.TokenResponse;
 import nexttrip.app.service.AuthService;
 import nexttrip.fw.web.rest.vm.BaseResponse;
 import org.springframework.web.bind.annotation.*;
+
+import javax.validation.Valid;
 
 @Slf4j
 @CrossOrigin(origins = "*")
@@ -40,6 +43,15 @@ public class AuthController {
         log.info("Request POST /auth/refreshToken");
         var response = authService.refreshToken(request);
         log.info("Response POST /auth/refreshToken");
+        return BaseResponse.ok(response);
+    }
+
+    @SecurityRequirement(name = "Bearer Authentication")
+    @PatchMapping("/change_password")
+    BaseResponse<?> changePassword(@Valid @RequestBody UpdateUserPasswordRequest request) {
+        log.info("Request PATCH /auth/change-password {}", request);
+        var response = this.authService.changeUserPassword(request);
+        log.info("Response PATCH /auth/change-password {}", response);
         return BaseResponse.ok(response);
     }
 
