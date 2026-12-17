@@ -25,3 +25,14 @@ jwt:
   base64-secret: b7meyt5BuY3Sdypl6k2uiZoVJL2RqhOxR/aMu0rIXpLOJczwRH2D/cOVDnd/wSyhORu3qrU7dFxMLhwhArmEPLC51CDxZp38K3Kc0c3Pv3kkAqaL9S9+G3d5TdrfX87MYG7Zg+4hQjERND/JMa9sc8MHeh5PWFLXkXOudq6AcyQ=
   token-validity-in-milliseconds: 1800000 # 30 minutes
   refresh-token-validity-in-milliseconds: 259200000 # 3 days
+
+
+partner:
+  ai:
+    internal-token: b7meyt5BuY3Sdypl6k2uiZoVJL2RqhOxR/aMu0rIXpLOJczwRH2D/cOVDnd/wSyhORu3qrU7dFxMLhwhArmEPLC51CDxZp38K3Kc0c3Pv3kkAqaL9S9+G3d5TdrfX87MYG7Zg+4hQjERND/JMa9sc8MHeh5PWFLXkXOudq6AcyQ=
+    connect-timeout-ms: 2000
+    read-timeout-ms: 25000
+
+    domain: http://127.0.0.1:8002/
+    path:
+      suggestions: private/api/v1.0/ai/suggestions
