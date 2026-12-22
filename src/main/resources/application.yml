@@ -26,6 +26,12 @@ jwt:
   token-validity-in-milliseconds: 1800000 # 30 minutes
   refresh-token-validity-in-milliseconds: 259200000 # 3 days
 
+feign:
+  client:
+    config:
+      ai:
+        connectTimeout: ${partner.ai.connect-timeout-ms}
+        readTimeout: ${partner.ai.read-timeout-ms}
 
 partner:
   ai:
@@ -33,6 +39,10 @@ partner:
     connect-timeout-ms: 2000
     read-timeout-ms: 25000
 
+    conversation:
+      history-limit: 10
+
     domain: http://127.0.0.1:8002/
     path:
       suggestions: private/api/v1.0/ai/suggestions
+      chat: private/api/v1.0/ai/chat

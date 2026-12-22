@@ -2,6 +2,7 @@ package nexttrip.app.domain.entity.AI;
 
 import lombok.Getter;
 import lombok.Setter;
+import nexttrip.app.common.enums.AI.AiMessageRole;
 
 import javax.persistence.*;
 import java.time.LocalDateTime;
@@ -9,24 +10,25 @@ import java.time.LocalDateTime;
 @Entity
 @Getter
 @Setter
-@Table(name = "AI_message")
+@Table(name = "ai_message")
 
-public class AI_Message {
+public class AiMessage {
 
     @Id
     @Column(name = "message_id")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer message_id;
+    private Integer messageId;
 
-    @Column(name = "conservation_id")
-    private Integer conservation_id;
+    @Column(name = "conversation_id")
+    private Integer conversationId;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "role")
-    private String role;
+    private AiMessageRole role;
 
     @Column(name = "content")
     private String content;
 
     @Column(name = "created_at")
-    private LocalDateTime created_at;
+    private LocalDateTime createdAt;
 }

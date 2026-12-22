@@ -1,9 +1,8 @@
-package nexttrip.app.client.feign.ai.response;
+package nexttrip.app.client.feign.AI.response;
 
-import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import nexttrip.app.client.feign.ai.dto.AiSuggestionsDto;
+import nexttrip.app.client.feign.AI.dto.AiSuggestionsDto;
 
 import java.util.List;
 

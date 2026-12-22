@@ -1,0 +1,26 @@
+package nexttrip.app.common.enums.AI;
+
+import lombok.Getter;
+
+@Getter
+public enum AiIntent {
+    SUGGEST_DESTINATION,
+
+    DESTINATION_INFORMATION,
+
+    SUGGEST_ITINERARY,
+
+    SUGGEST_HOTEL,
+
+    SUGGEST_RESTAURANT,
+
+//    ESTIMATE_BUDGET,
+
+    CREATE_TRIP,
+
+    CREATE_ITINERARY,
+
+    GENERAL_CHAT,
+
+    UNKNOWN
+}

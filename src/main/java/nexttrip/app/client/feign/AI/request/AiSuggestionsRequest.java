@@ -1,4 +1,4 @@
-package nexttrip.app.client.feign.ai.request;
+package nexttrip.app.client.feign.AI.request;
 
 import lombok.Data;
 

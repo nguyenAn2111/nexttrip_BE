@@ -1,6 +1,5 @@
-package nexttrip.app.client.feign.ai.dto;
+package nexttrip.app.client.feign.AI.dto;
 
-import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
