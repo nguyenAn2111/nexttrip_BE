@@ -37,7 +37,7 @@ partner:
   ai:
     internal-token: b7meyt5BuY3Sdypl6k2uiZoVJL2RqhOxR/aMu0rIXpLOJczwRH2D/cOVDnd/wSyhORu3qrU7dFxMLhwhArmEPLC51CDxZp38K3Kc0c3Pv3kkAqaL9S9+G3d5TdrfX87MYG7Zg+4hQjERND/JMa9sc8MHeh5PWFLXkXOudq6AcyQ=
     connect-timeout-ms: 2000
-    read-timeout-ms: 25000
+    read-timeout-ms: 50000
 
     conversation:
       history-limit: 10

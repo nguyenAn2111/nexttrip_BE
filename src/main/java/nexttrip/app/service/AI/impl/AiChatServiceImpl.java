@@ -24,6 +24,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import javax.transaction.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -65,6 +66,7 @@ public class AiChatServiceImpl implements AiChatService {
     //tich hop cac ham  da implement lai de tao thanh 1 workflow hoan chinh
 
     @Override
+    @Transactional
     public AiChatResponse chat(AiChatRequest request){
 
         //Lay current user
@@ -96,7 +98,16 @@ public class AiChatServiceImpl implements AiChatService {
         aiRequest.setHistory(history);
 
         //Goi API chat tu AI service
-        AiServiceChatResponse aiResponse = aiClient.chat(internalToken, aiRequest);
+        AiServiceChatResponse aiResponse;
+        try{
+               aiResponse = aiClient.chat(internalToken, aiRequest);}
+        catch (Exception ex){
+            log.error("Failed to call AI service for conversationId={}", conversationId, ex);
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "Dịch vụ AI hiện không khả dụng, vui lòng thử lại sau."
+            );
+        }
 
 
         //Validate response

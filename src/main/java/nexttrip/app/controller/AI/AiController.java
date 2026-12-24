@@ -49,10 +49,10 @@ public class AiController {
 
     }
 
-    @GetMapping("/conversations/{id}/messages")
-    public BaseResponse<?> getHistoryMessages(@PathVariable Integer id) {
+    @GetMapping("/conversations/{conversationId}/messages")
+    public BaseResponse<?> getHistoryMessage(@PathVariable Integer conversationId) {
         log.info("Get History Messages Request");
-        var response = aiConversationService.getHistoryMessages(id);
+        var response = aiConversationService.getHistoryMessages(conversationId);
         log.info("Get History Messages Response: {}", response);
         return BaseResponse.ok(response);
 

@@ -80,15 +80,16 @@ public class AiConversationServiceImpl implements AiConversationService {
 
     }
 
-    //Ham get detail chat all message thuoc ve conversation
-
-
 
     //getCurrentConversation hien tai: conversation ma neu nhu conversation_id khac null thi se tim thay
     @Override
     public AiConversationDto getCurrentConversation (Integer conversationId) {
 
         Integer userId = SecurityUtils.getCurrentUserIdLogin();
+
+        if (userId == null){
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Unauthenticated");
+        }
 
         AiConversation conversation = this.aiConversationsRepository.findByConversationIdAndUserId(conversationId, userId).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND,"Conversation not found")
@@ -128,6 +129,9 @@ public class AiConversationServiceImpl implements AiConversationService {
 
         List<AiMessage> response = this.aiMessageRepository.findByConversationIdOrderByMessageIdAsc(conversationId);
         return historyMessagesMapper.toDto(response);
+//        var dtos = historyMessagesMapper.toDto(response);
+//        log.info("Mapped DTOS: {}", dtos);
+//        return dtos;
     }
 
 

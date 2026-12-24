@@ -14,7 +14,7 @@ public enum AiIntent {
 
     SUGGEST_RESTAURANT,
 
-//    ESTIMATE_BUDGET,
+    SUGGEST_BUDGET,
 
     CREATE_TRIP,
 
