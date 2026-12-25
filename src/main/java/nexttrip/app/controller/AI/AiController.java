@@ -57,4 +57,5 @@ public class AiController {
         return BaseResponse.ok(response);
 
     }
+
 }

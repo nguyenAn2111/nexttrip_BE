@@ -20,6 +20,8 @@ public enum AiIntent {
 
     CREATE_ITINERARY,
 
+    CREATE_FINANCE,
+
     GENERAL_CHAT,
 
     UNKNOWN

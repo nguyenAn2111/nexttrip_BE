@@ -9,11 +9,14 @@ import nexttrip.app.client.feign.AI.response.AiServiceChatResponse;
 import nexttrip.app.common.enums.AI.AiMessageRole;
 import nexttrip.app.domain.dto.AI.AiConversationDto;
 import nexttrip.app.domain.dto.AI.AiMessageDto;
+import nexttrip.app.domain.dto.AI.PendingActionDto;
 import nexttrip.app.domain.entity.AI.AiConversation;
 import nexttrip.app.domain.payload.request.AI.AiChatRequest;
 import nexttrip.app.domain.payload.response.AI.AiChatResponse;
+import nexttrip.app.repository.AI.AiActionRepository;
 import nexttrip.app.repository.AI.AiConversationsRepository;
 import nexttrip.app.repository.AI.AiMessageRepository;
+import nexttrip.app.service.AI.AiActionService;
 import nexttrip.app.service.AI.AiChatService;
 import nexttrip.app.service.AI.AiConversationService;
 import nexttrip.fw.utils.SecurityUtils;
@@ -46,12 +49,15 @@ public class AiChatServiceImpl implements AiChatService {
     private final AiConversationService aiConversationService;
     private final AiClient aiClient;
     private final String internalToken;
+    private final AiActionRepository aiActionRepository;
+    private final AiActionService aiActionService;
 
     public AiChatServiceImpl(
             AiConversationsRepository aiConversationsRepository,
             AiMessageRepository aiMessageRepository,
             AiConversationService aiConversationService,
             AiClient aiClient,
+            AiActionRepository aiActionRepository, AiActionService aiActionService,
             @Value("${partner.ai.internal-token}") String internalToken
 )
     {
@@ -60,6 +66,8 @@ public class AiChatServiceImpl implements AiChatService {
         this.aiConversationService = aiConversationService;
         this.aiClient = aiClient;
         this.internalToken = internalToken;
+        this.aiActionRepository = aiActionRepository;
+        this.aiActionService = aiActionService;
 
     }
 
@@ -72,6 +80,12 @@ public class AiChatServiceImpl implements AiChatService {
         //Lay current user
         Integer userId = SecurityUtils.getCurrentUserIdLogin();
 
+        if (userId == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED
+            );
+        }
+
         //kiem tra conversation ton tai
         AiConversationDto conversation;
 
@@ -83,8 +97,24 @@ public class AiChatServiceImpl implements AiChatService {
 
         Integer conversationId = conversation.getConversationId();
 
+
+        //Khoa conversation truoc khi thao tac
+        AiConversation lockedConversation =
+                aiConversationsRepository.findOwnedForUpdate(
+                        conversationId,
+                        userId
+                ).orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Conversation not found"
+                        )
+                );
+
         //Lay history message truoc khi luu message moi
         List<AiHistoryMessageDto> history = aiConversationService.getRecentHistory(conversationId);
+
+        //Lay pending action
+        PendingActionDto pendingAction = aiActionService.getPendingAction(conversationId);
 
         //Luu message cua USER
         aiConversationService.saveMessage(conversationId, AiMessageRole.USER, request.getMessage());
@@ -96,6 +126,7 @@ public class AiChatServiceImpl implements AiChatService {
         aiRequest.setMessage(request.getMessage());
         aiRequest.setIntentHint(request.getIntentHint());
         aiRequest.setHistory(history);
+        aiRequest.setPendingAction(pendingAction);
 
         //Goi API chat tu AI service
         AiServiceChatResponse aiResponse;
@@ -123,6 +154,8 @@ public class AiChatServiceImpl implements AiChatService {
             );
         }
 
+        PendingActionDto updatedAction = aiActionService.applyProposal(lockedConversation, aiResponse);
+
         //Luu message cua AI
         AiMessageDto aiMessage = aiConversationService.saveMessage(conversationId, AiMessageRole.ASSISTANT, aiResponse.getContent());
 
@@ -136,6 +169,8 @@ public class AiChatServiceImpl implements AiChatService {
         response.setIntent(aiResponse.getIntent());
         response.setResponseType(aiResponse.getResponseType());
         response.setContent(aiResponse.getContent());
+
+        response.setPendingAction(updatedAction);
 
         response.setCreatedAt(LocalDateTime.now());
 
