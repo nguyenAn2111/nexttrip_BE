@@ -1,4 +1,4 @@
-package nexttrip.app.service.AI.action;
+package nexttrip.app.service.AI.action.handler;
 
 import nexttrip.app.common.enums.AI.AiActionType;
 import org.springframework.http.HttpStatus;

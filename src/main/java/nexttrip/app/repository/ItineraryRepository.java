@@ -12,4 +12,6 @@ import java.util.List;
 public interface ItineraryRepository extends JpaRepository<Itinerary, Integer>, JpaSpecificationExecutor<Itinerary> {
 
     List<Itinerary> findByTripId_IdOrderByDayNumberAsc(Integer tripId);
+
+    boolean existsByTripId_Id(Integer tripId);
 }

@@ -9,7 +9,6 @@ import nexttrip.app.domain.dto.AI.CreateTripDraft;
 
 import nexttrip.app.domain.entity.AI.AiConversation;
 import nexttrip.app.domain.payload.request.CreateTripRequest;
-import nexttrip.app.service.AI.action.AiActionHandler;
 import nexttrip.app.service.AI.action.DraftCheck;
 import nexttrip.app.service.TripService;
 import org.springframework.http.HttpStatus;

@@ -2,6 +2,7 @@ package nexttrip.app.domain.entity.AI;
 
 import lombok.Getter;
 import lombok.Setter;
+import nexttrip.app.common.enums.AI.AiIntent;
 
 import javax.persistence.*;
 import java.time.LocalDateTime;
@@ -31,4 +32,11 @@ public class AiConversation {
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+    @Column(name = "context_json", columnDefinition = "TEXT")
+    private String contextJson;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "last_intent")
+    private AiIntent lastIntent;
 }

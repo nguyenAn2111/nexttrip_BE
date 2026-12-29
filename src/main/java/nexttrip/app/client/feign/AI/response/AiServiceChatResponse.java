@@ -16,4 +16,6 @@ public class AiServiceChatResponse {
     private String content;
 
     private ActionProposalDto actionProposal;
+
+    private JsonNode contextPatch;
 }

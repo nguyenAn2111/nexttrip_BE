@@ -1,5 +1,6 @@
 package nexttrip.app.common.enums.AI;
 
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 @Getter

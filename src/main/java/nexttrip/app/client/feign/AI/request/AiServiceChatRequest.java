@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import lombok.Data;
 import nexttrip.app.client.feign.AI.dto.AiHistoryMessageDto;
 import nexttrip.app.common.enums.AI.AiIntent;
+import nexttrip.app.domain.dto.AI.AiConversationContextDto;
 import nexttrip.app.domain.dto.AI.PendingActionDto;
 
 import java.util.List;
@@ -21,5 +22,7 @@ public class AiServiceChatRequest {
     private List<AiHistoryMessageDto> history;
 
     private PendingActionDto pendingAction;
+
+    private AiConversationContextDto context;
 
 }

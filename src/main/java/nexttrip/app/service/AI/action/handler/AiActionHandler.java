@@ -1,8 +1,9 @@
-package nexttrip.app.service.AI.action;
+package nexttrip.app.service.AI.action.handler;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import nexttrip.app.common.enums.AI.AiActionType;
 import nexttrip.app.domain.entity.AI.AiConversation;
+import nexttrip.app.service.AI.action.DraftCheck;
 
 public interface AiActionHandler {
 

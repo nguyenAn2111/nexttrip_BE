@@ -127,6 +127,26 @@ public class AiConversationServiceImpl implements AiConversationService {
     @Override
     public List<HistoryMessageResponse> getHistoryMessages(Integer conversationId){
 
+        Integer userId = SecurityUtils.getCurrentUserIdLogin();
+
+        if (userId == null) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED
+            );
+        }
+
+        aiConversationsRepository
+                .findByConversationIdAndUserId(
+                        conversationId,
+                        userId
+                )
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Conversation not found"
+                        )
+                );
         List<AiMessage> response = this.aiMessageRepository.findByConversationIdOrderByMessageIdAsc(conversationId);
         return historyMessagesMapper.toDto(response);
 //        var dtos = historyMessagesMapper.toDto(response);

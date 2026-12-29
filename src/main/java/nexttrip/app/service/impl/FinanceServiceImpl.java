@@ -60,6 +60,9 @@ public class FinanceServiceImpl implements FinanceService {
     public FinanceDetailDto updateFinance (UpdateFinanceRequest request, Integer tripId){
         Finance existingFinance = financeRepository.findTopByTripIdOrderByFinanceIdDesc(tripId);
 
+        boolean hasFinanceEstimate =
+                existingFinance != null && existingFinance.getPlanTotal() != null;
+
         if (existingFinance == null) {
             return null;
         }

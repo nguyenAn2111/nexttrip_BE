@@ -7,9 +7,7 @@ import nexttrip.app.client.feign.AI.dto.AiHistoryMessageDto;
 import nexttrip.app.client.feign.AI.request.AiServiceChatRequest;
 import nexttrip.app.client.feign.AI.response.AiServiceChatResponse;
 import nexttrip.app.common.enums.AI.AiMessageRole;
-import nexttrip.app.domain.dto.AI.AiConversationDto;
-import nexttrip.app.domain.dto.AI.AiMessageDto;
-import nexttrip.app.domain.dto.AI.PendingActionDto;
+import nexttrip.app.domain.dto.AI.*;
 import nexttrip.app.domain.entity.AI.AiConversation;
 import nexttrip.app.domain.payload.request.AI.AiChatRequest;
 import nexttrip.app.domain.payload.response.AI.AiChatResponse;
@@ -18,7 +16,9 @@ import nexttrip.app.repository.AI.AiConversationsRepository;
 import nexttrip.app.repository.AI.AiMessageRepository;
 import nexttrip.app.service.AI.AiActionService;
 import nexttrip.app.service.AI.AiChatService;
+import nexttrip.app.service.AI.AiConversationContextService;
 import nexttrip.app.service.AI.AiConversationService;
+import nexttrip.app.service.AI.action.QuickActionService;
 import nexttrip.fw.utils.SecurityUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -51,13 +51,16 @@ public class AiChatServiceImpl implements AiChatService {
     private final String internalToken;
     private final AiActionRepository aiActionRepository;
     private final AiActionService aiActionService;
+    private final QuickActionService quickActionService;
+    private final AiConversationContextService aiConversationContextService;
 
     public AiChatServiceImpl(
             AiConversationsRepository aiConversationsRepository,
             AiMessageRepository aiMessageRepository,
             AiConversationService aiConversationService,
             AiClient aiClient,
-            AiActionRepository aiActionRepository, AiActionService aiActionService,
+            AiActionRepository aiActionRepository, AiActionService aiActionService, QuickActionService quickActionService,
+            AiConversationContextService aiConversationContextService,
             @Value("${partner.ai.internal-token}") String internalToken
 )
     {
@@ -68,6 +71,8 @@ public class AiChatServiceImpl implements AiChatService {
         this.internalToken = internalToken;
         this.aiActionRepository = aiActionRepository;
         this.aiActionService = aiActionService;
+        this.quickActionService = quickActionService;
+        this.aiConversationContextService = aiConversationContextService;
 
     }
 
@@ -128,6 +133,13 @@ public class AiChatServiceImpl implements AiChatService {
         aiRequest.setHistory(history);
         aiRequest.setPendingAction(pendingAction);
 
+        //lay context da luu cua conversation
+        aiRequest.setContext(
+                aiConversationContextService.getContext(
+                        lockedConversation
+                )
+        );
+
         //Goi API chat tu AI service
         AiServiceChatResponse aiResponse;
         try{
@@ -154,11 +166,45 @@ public class AiChatServiceImpl implements AiChatService {
             );
         }
 
-        PendingActionDto updatedAction = aiActionService.applyProposal(lockedConversation, aiResponse);
+        // 1. Cập nhật Conversation Context
+        aiConversationContextService.applyPatch(
+                lockedConversation,
+                aiResponse.getContextPatch()
+        );
+
+        // 2. Lưu intent gần nhất
+        lockedConversation.setLastIntent(
+                aiResponse.getIntent()
+        );
+
+        // 3. Xử lý Action Proposal
+        aiActionService.applyProposal(
+                lockedConversation,
+                aiResponse
+        );
+
+
+//        PendingActionDto updatedAction = aiActionService.applyProposal(lockedConversation, aiResponse);
 
         //Luu message cua AI
         AiMessageDto aiMessage = aiConversationService.saveMessage(conversationId, AiMessageRole.ASSISTANT, aiResponse.getContent());
 
+
+
+        // Lấy Pending Action thực tế sau khi applyProposal
+        PendingActionDto currentPendingAction =
+                aiActionService.getPendingAction(conversationId);
+
+        //Xu ly quick actions
+        QuickActionContext quickActionContext =
+              quickActionService.buildQuickActionContext(
+                        lockedConversation,
+                        currentPendingAction,
+                      userId
+                );
+
+        List<QuickActionDto> quickActions =
+                quickActionService.resolve(quickActionContext);
 
         //Build Response
         AiChatResponse response = new AiChatResponse();
@@ -170,7 +216,9 @@ public class AiChatServiceImpl implements AiChatService {
         response.setResponseType(aiResponse.getResponseType());
         response.setContent(aiResponse.getContent());
 
-        response.setPendingAction(updatedAction);
+//        response.setPendingAction(updatedAction);
+        response.setPendingAction(currentPendingAction);
+        response.setQuickActions(quickActions);
 
         response.setCreatedAt(LocalDateTime.now());
 

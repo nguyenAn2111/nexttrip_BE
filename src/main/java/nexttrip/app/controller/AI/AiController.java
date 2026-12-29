@@ -8,6 +8,7 @@ import nexttrip.app.client.feign.AI.request.AiSuggestionsRequest;
 import nexttrip.app.domain.payload.request.AI.AiChatRequest;
 import nexttrip.app.service.AI.AiChatService;
 import nexttrip.app.service.AI.AiConversationService;
+import nexttrip.app.service.AI.AiConversationStateService;
 import nexttrip.fw.web.rest.vm.BaseResponse;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,6 +23,7 @@ public class AiController {
     private final AiClientService aiClientService;
     private final AiChatService aiChatService;
     private final AiConversationService aiConversationService;
+    private final AiConversationStateService aiConversationStateService;
 
 
     @PostMapping("/suggestions")
@@ -56,6 +58,14 @@ public class AiController {
         log.info("Get History Messages Response: {}", response);
         return BaseResponse.ok(response);
 
+    }
+
+    @GetMapping("/conversations/{conversationId}/state")
+    public BaseResponse<?> getConversationState(@PathVariable Integer conversationId) {
+        log.info("Get State Request");
+        var response = aiConversationStateService.getState(conversationId);
+        log.info("Get State Response: {}", response);
+        return BaseResponse.ok(response);
     }
 
 }
